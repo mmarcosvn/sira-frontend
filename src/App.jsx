@@ -84,9 +84,13 @@ function App() {
     }, 4500)
   }
 
-  async function handleSalvarSala(form, id) {
+async function handleSalvarSala(form, isEdicao) {
     try {
-      await api.salvarSala({ ...form, id }, !!id)
+      const payload = { ...form }
+      if (!isEdicao) {
+        delete payload.id
+      }
+      await api.salvarSala(payload, Boolean(isEdicao))
       await carregar()
       aviso('Ambiente salvo com sucesso.')
       return true
@@ -97,24 +101,24 @@ function App() {
   }
 
   async function handleSalvarReserva(dados) {
-      try {
-        await api.criarReserva(dados)
-        setMsg({ tipo: 'success', texto: 'Reserva confirmada com sucesso!' })
-        await carregarDados()
-        return { ok: true }
-      } catch (err) {
-        const mensagem = err.message || 'Conflito de horário detectado para este ambiente.'
-        return { ok: false, erro: mensagem }
-      }
+    try {
+      await api.criarReserva(dados)
+      aviso('Reserva confirmada com sucesso!')
+      await carregar()
+      return { ok: true }
+    } catch (err) {
+      const mensagem = err.message || 'Conflito de horário detectado para este ambiente.'
+      return { ok: false, erro: mensagem }
     }
+  }
 
-    async function handleExcluirSala(sala) {
+  async function handleExcluirSala(sala) {
     try {
       await api.salvarSala({ ...sala, ativa: false }, true)
-      setMsg({ tipo: 'success', texto: `Ambiente "${sala.nome}" excluído com sucesso.` })
-      await carregarDados()
+      aviso(`Ambiente "${sala.nome}" excluído com sucesso.`)
+      await carregar()
     } catch (err) {
-      setMsg({ tipo: 'error', texto: err.message || 'Erro ao excluir ambiente.' })
+      aviso(err.message || 'Erro ao excluir ambiente.', 'erro')
     }
   }
 
