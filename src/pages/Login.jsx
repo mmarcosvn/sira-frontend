@@ -16,6 +16,8 @@ import {
 } from 'lucide-react'
 import './Login.css'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+
 export function Login() {
   const [modo, setModo] = useState('login')
   const [nome, setNome] = useState('')
@@ -44,7 +46,7 @@ export function Login() {
 
   try {
     const res = await fetch(
-      'http://localhost:8080/api/auth/captcha'
+      `${API_URL}/auth/captcha`
     )
 
     const data = await res.json()
@@ -78,7 +80,7 @@ export function Login() {
     setCarregando(true)
 
     try {
-      const res = await fetch('http://localhost:8080/api/auth/login', {
+      const res = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -126,7 +128,7 @@ export function Login() {
     setCarregando(true)
 
     try {
-      const res = await fetch('http://localhost:8080/api/usuarios/cadastro', {
+      const res = await fetch(`${API_URL}/usuarios/cadastro`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
